@@ -26,7 +26,7 @@ class JosraFavoritos extends Module
     {
         $this->name = 'josrafavoritos';
         $this->tab = 'administration';
-        $this->version = '1.3.0';
+        $this->version = '1.3.1';
         $this->author = 'josra';
         $this->need_instance = 0;
         $this->bootstrap = true;
