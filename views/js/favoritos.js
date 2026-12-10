@@ -53,12 +53,19 @@
       body: fd,
       credentials: 'same-origin',
       headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    }, function () {
+      throw new Error(T.errNet);
     }).then(function (r) {
-      return r.text();
-    }).then(function (txt) {
-      var j;
-      try { j = JSON.parse(txt); } catch (e) { throw new Error(T.error); }
-      if (!j || !j.success) { throw new Error((j && j.error) || T.error); }
+      return r.text().then(function (txt) { return { status: r.status, txt: txt }; });
+    }).then(function (res) {
+      var j = null;
+      try { j = JSON.parse(res.txt); } catch (e) { j = null; }
+      if (j && !j.success && j.error) { throw new Error(j.error); }
+      if (!j) {
+        if (res.status === 401 || res.status === 403 || /<form[^>]+login/i.test(res.txt)) { throw new Error(T.errLogin); }
+        throw new Error(String(res.status >= 400 ? T.errHttp : T.errBad).replace('%s', res.status));
+      }
+      if (!j.success) { throw new Error(T.errBad.replace('%s', res.status)); }
       return j;
     });
   }
@@ -298,9 +305,12 @@
     var wantHome = S.homeBtn && currentRel;
     if (!wantStar && !wantHome) { return; }
 
+    // Solo junto al título de la página: si no hay título visible (p. ej. la ficha de producto
+    // de PS 8.1+/9) no se pone nada, para no tapar botones de la propia página
     var titleEl = findTitle();
+    if (!titleEl) { return; }
     var name = defaultName(titleEl);
-    var box = el('span', { className: 'jfav-actions' + (titleEl ? '' : ' jfav-actions-floating') });
+    var box = el('span', { className: 'jfav-actions' });
 
     if (wantStar) {
       starBtn = el('button', { type: 'button', className: 'jfav-btn jfav-star' }, [icon('star_border')]);
@@ -333,16 +343,11 @@
       box.appendChild(homeBtn);
     }
 
-    // Junto al título de la página; si el módulo oculta o no tiene título, flotando abajo a la derecha
-    if (titleEl) {
-      var row = titleEl.parentNode;
-      if (row && row.classList && row.classList.contains('title-row')) {
-        row.insertBefore(box, titleEl.nextSibling);
-      } else {
-        titleEl.appendChild(box);
-      }
+    var row = titleEl.parentNode;
+    if (row && row.classList && row.classList.contains('title-row')) {
+      row.insertBefore(box, titleEl.nextSibling);
     } else {
-      document.body.appendChild(box);
+      titleEl.appendChild(box);
     }
     refreshStar();
     refreshHome();
@@ -550,6 +555,47 @@
     document.addEventListener('keydown', esc, true);
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Aviso: PrestaShop ha deshecho cambios de los menús                  */
+  /* ------------------------------------------------------------------ */
+
+  function renderDrift() {
+    var D = C.drift;
+    if (!D || !D.n) { return; }
+    var hideKey = 'jfav_drift_hide';
+    try { if (window.sessionStorage.getItem(hideKey) === String(D.n)) { return; } } catch (e) { /* sin almacenamiento */ }
+
+    var host = document.querySelector('#main-div .content-div') || document.querySelector('.content-div') || document.getElementById('content');
+    if (!host) { return; }
+
+    var box;
+    var apply = el('button', { type: 'button', className: 'btn btn-primary btn-sm', text: T.driftApply });
+    apply.addEventListener('click', function () {
+      apply.disabled = true;
+      post('reapply', {}).then(function () {
+        toast(T.reapplied);
+        setTimeout(function () { window.location.reload(); }, 900);
+      }).catch(function (err) { apply.disabled = false; toast(err.message, false); });
+    });
+    var hide = el('button', {
+      type: 'button', className: 'close', title: T.driftHide, 'aria-label': T.driftHide,
+      onclick: function () {
+        try { window.sessionStorage.setItem(hideKey, String(D.n)); } catch (e) { /* idem */ }
+        if (box && box.parentNode) { box.parentNode.removeChild(box); }
+      }
+    }, [el('span', { 'aria-hidden': 'true', text: '\u00d7' })]);
+
+    box = el('div', { className: 'alert alert-warning jfav-drift', role: 'alert' }, [
+      hide,
+      el('p', { text: String(T.driftMsg).replace('%d', D.n) }),
+      el('p', { className: 'jfav-drift-actions' }, [
+        apply,
+        el('a', { href: D.configUrl, className: 'btn btn-default btn-outline-secondary btn-sm', text: T.driftOpen })
+      ])
+    ]);
+    host.insertBefore(box, host.firstChild);
+  }
+
   // Accesible desde la página de configuración del módulo
   window.jfavOpenManager = openManager;
 
@@ -558,5 +604,6 @@
     try { applyCustomLinks(); } catch (e) { /* no bloquear el back-office */ }
     try { renderSidebar(); } catch (e) { /* idem */ }
     try { renderButtons(); } catch (e) { /* idem */ }
+    try { renderDrift(); } catch (e) { /* idem */ }
   });
 })();
