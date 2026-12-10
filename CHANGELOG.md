@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 — 2026-12-10
+
+- Con el menú lateral plegado (solo iconos) ya se ve la flecha para plegar y desplegar los favoritos; antes aparecía al cargar la página y desaparecía al momento.
+
 ## 1.3.1 — 2026-12-10
 
 - PrestaShop 9: los iconos del menú lateral ya se ven también con el menú plegado (antes aparecían al cargar la página y desaparecían al momento).
