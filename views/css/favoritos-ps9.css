@@ -1,0 +1,17 @@
+/*
+ * Josra Favoritos — solo PrestaShop 9 (menú lateral claro).
+ *
+ * - Iconos del menú lateral: algunas tiendas actualizadas desde 8 arrastran la regla antigua que
+ *   pinta los iconos en blanco (pensada para el menú oscuro de PS 8) y en PS 9 no se ven.
+ *   Aquí toman el color del propio enlace: oscuro normal y azul en la sección abierta.
+ * - Submenú abierto: los enlaces quedan alineados con el texto de su sección, no pegados al borde.
+ * Con el menú plegado no se toca nada (PrestaShop usa ahí su propio desplegable flotante).
+ */
+body:not(.page-sidebar-closed) nav.nav-bar .main-menu .link-levelone > .link > i.material-icons:first-child {
+  color: currentcolor !important;
+  opacity: 1;
+  visibility: visible;
+}
+body:not(.page-sidebar-closed) nav.nav-bar .main-menu .link-levelone > .submenu > .link-leveltwo > .link {
+  padding-left: 40px;
+}
