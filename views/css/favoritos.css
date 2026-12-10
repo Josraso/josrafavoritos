@@ -9,7 +9,13 @@ body:not(.page-sidebar-closed) nav.nav-bar { overflow-x: hidden; }
   font-size: 18px; line-height: 1; opacity: .55;
 }
 .main-menu .jfav-sb-title:hover .jfav-sb-arrow { opacity: 1; }
-.main-menu .jfav-sb-hidden { display: none !important; }
+/* Favoritos plegados: se ocultan sin display:none, porque hay módulos (p. ej. brandfree) que esconden
+   las cabeceras del menú cuyos enlaces están todos en display:none, y se llevaban también el título
+   de Favoritos con su flecha, sin forma de volver a desplegarlos */
+.main-menu li.jfav-sb-hidden {
+  display: block !important; height: 0 !important; min-height: 0 !important; margin: 0 !important;
+  padding: 0 !important; border: 0 !important; overflow: hidden !important; visibility: hidden !important;
+}
 /* Menú lateral plegado (solo iconos): la flecha queda centrada y sigue sirviendo para plegar/desplegar */
 .page-sidebar-closed .main-menu .jfav-sb-title { display: flex !important; justify-content: center; align-items: center; min-height: 28px; }
 .page-sidebar-closed .main-menu .jfav-sb-title .jfav-sb-arrow { display: inline-block; position: static; transform: none; opacity: .8; font-size: 22px; }

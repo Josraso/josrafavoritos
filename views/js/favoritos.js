@@ -213,6 +213,8 @@
     }
 
     menu.insertBefore(frag, menu.firstChild);
+    // Por si otro módulo ya había escondido el título de Favoritos con un estilo en línea
+    title.style.removeProperty('display');
   }
 
   /* ------------------------------------------------------------------ */

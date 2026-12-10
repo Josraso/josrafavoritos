@@ -2,7 +2,7 @@
 <module>
     <name>josrafavoritos</name>
     <displayName><![CDATA[Favoritos del back-office y editor de menús]]></displayName>
-    <version><![CDATA[1.3.2]]></version>
+    <version><![CDATA[1.3.3]]></version>
     <description><![CDATA[Cada empleado guarda sus páginas favoritas arriba del menú lateral, puede marcar su página de inicio y, como extra, reorganizar los menús nativos.]]></description>
     <author><![CDATA[josra]]></author>
     <tab><![CDATA[administration]]></tab>

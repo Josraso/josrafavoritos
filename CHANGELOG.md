@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 — 2026-12-10
+
+- Arreglado: al plegar los favoritos desaparecía también su título con la flecha, y ya no había forma de volver a desplegarlos (pasaba en tiendas con módulos que esconden las cabeceras vacías del menú, como brandfree).
+
 ## 1.3.2 — 2026-12-10
 
 - Con el menú lateral plegado (solo iconos) ya se ve la flecha para plegar y desplegar los favoritos; antes aparecía al cargar la página y desaparecía al momento.
