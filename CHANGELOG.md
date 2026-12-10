@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 — 2026-12-10
+
+- PrestaShop 9: los iconos del menú lateral ya se ven también con el menú plegado (antes aparecían al cargar la página y desaparecían al momento).
+
 ## 1.3.0 — 2026-12-10
 
 - Nuevo: el bloque de favoritos del menú lateral se puede plegar y desplegar pulsando en su título. Se recuerda en cada navegador.
