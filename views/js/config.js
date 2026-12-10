@@ -44,11 +44,25 @@
       dataType: 'json'
     }).then(function (r) {
       if (!r || !r.success) {
-        return $.Deferred().reject((r && r.error) || T.error).promise();
+        return $.Deferred().reject((r && r.error) || T.errBad.replace('%s', 200)).promise();
       }
       return r;
-    }, function () {
-      return $.Deferred().reject(T.error).promise();
+    }, function (xhr, status) {
+      var code = xhr && xhr.status ? xhr.status : 0;
+      var txt = xhr && xhr.responseText ? xhr.responseText : '';
+      var j = null;
+      try { j = JSON.parse(txt); } catch (e) { j = null; }
+      var msg;
+      if (j && j.error) {
+        msg = j.error;
+      } else if (!code) {
+        msg = T.errNet;
+      } else if (code === 401 || code === 403 || /<form[^>]+login/i.test(txt)) {
+        msg = T.errLogin;
+      } else {
+        msg = String(code >= 400 ? T.errHttp : T.errBad).replace('%s', code);
+      }
+      return $.Deferred().reject(msg).promise();
     });
   }
 

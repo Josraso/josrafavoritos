@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<module>
+    <name>josrafavoritos</name>
+    <displayName><![CDATA[Favoritos del back-office y editor de menús]]></displayName>
+    <version><![CDATA[1.2.0]]></version>
+    <description><![CDATA[Cada empleado guarda sus páginas favoritas arriba del menú lateral, puede marcar su página de inicio y, como extra, reorganizar los menús nativos.]]></description>
+    <author><![CDATA[josra]]></author>
+    <tab><![CDATA[administration]]></tab>
+    <is_configurable>1</is_configurable>
+    <need_instance>0</need_instance>
+    <limited_countries></limited_countries>
+</module>

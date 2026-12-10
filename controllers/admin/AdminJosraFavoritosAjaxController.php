@@ -222,6 +222,10 @@ class AdminJosraFavoritosAjaxController extends ModuleAdminController
                 break;
         }
 
+        if ($action !== 'tree') {
+            JosraFavoritos::resetDriftCache();
+        }
+
         if ($result !== true) {
             $this->out(false, array(), (string) $result);
         }

@@ -16,6 +16,7 @@ if (!defined('_PS_VERSION_')) {
 
 require_once dirname(__FILE__) . '/classes/JosraFavFavorites.php';
 require_once dirname(__FILE__) . '/classes/JosraFavMenu.php';
+require_once dirname(__FILE__) . '/classes/JosrafavoritosUpdater.php';
 
 class JosraFavoritos extends Module
 {
@@ -25,8 +26,8 @@ class JosraFavoritos extends Module
     {
         $this->name = 'josrafavoritos';
         $this->tab = 'administration';
-        $this->version = '1.1.1';
-        $this->author = 'Josra';
+        $this->version = '1.2.0';
+        $this->author = 'josra';
         $this->need_instance = 0;
         $this->bootstrap = true;
         $this->ps_versions_compliancy = array('min' => '1.7.0.0', 'max' => _PS_VERSION_);
@@ -62,11 +63,35 @@ class JosraFavoritos extends Module
         Configuration::updateValue('JFAV_HOME_BTN', 1);
 
         return $this->registerHook('displayBackOfficeHeader')
-            && $this->registerHook('actionObjectProfileAddAfter');
+            && $this->registerHook('actionObjectProfileAddAfter')
+            && $this->getUpdater()->registerHooks();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Actualizaciones                                                     */
+    /* ------------------------------------------------------------------ */
+
+    public function getUpdater()
+    {
+        return new JosrafavoritosUpdater($this);
+    }
+
+    /** Aviso periódico al servidor de actualizaciones (solo en el back-office) */
+    public function hookActionAdminControllerSetMedia($params)
+    {
+        $this->getUpdater()->maybePing();
+    }
+
+    /** PS 8.1+: la versión nueva aparece en Gestor de módulos > Actualizaciones */
+    public function hookActionListModules($params)
+    {
+        return $this->getUpdater()->getNativeModuleList();
     }
 
     public function uninstall()
     {
+        $this->getUpdater()->notifyUninstall();
+
         // Deja los menús como estaban y borra los creados con el editor
         try {
             JosraFavMenu::restoreOriginal();
@@ -80,7 +105,8 @@ class JosraFavoritos extends Module
         $db->execute('DROP TABLE IF EXISTS `' . _DB_PREFIX_ . 'josrafav_menu`');
         $db->execute('DROP TABLE IF EXISTS `' . _DB_PREFIX_ . 'josrafav_backup`');
 
-        foreach (array('JFAV_TITLE', 'JFAV_SIDEBAR', 'JFAV_BUTTONS', 'JFAV_HOME_BTN') as $key) {
+        foreach (array('JFAV_TITLE', 'JFAV_SIDEBAR', 'JFAV_BUTTONS', 'JFAV_HOME_BTN', 'JFAV_DRIFT',
+            'JOSRAFAVORITOS_UPD_TS', 'JOSRAFAVORITOS_UPD_INFO', 'JOSRAFAVORITOS_UPD_SU', 'JOSRAFAVORITOS_UPD_LT') as $key) {
             Configuration::deleteByName($key);
         }
         // Páginas de inicio de cada empleado
@@ -212,6 +238,15 @@ class JosraFavoritos extends Module
         }
 
         return $this->getAdminPath() . $link;
+    }
+
+    /** URL completa de la configuración del módulo (con o sin token). */
+    public function getConfigUrl($withToken = true)
+    {
+        $url = Tools::getShopDomainSsl(true) . $this->getAdminPath()
+            . 'index.php?controller=AdminModules&configure=' . $this->name;
+
+        return $withToken ? $url . '&token=' . Tools::getAdminTokenLite('AdminModules') : $url;
     }
 
     public function getAjaxUrl()
@@ -392,6 +427,52 @@ class JosraFavoritos extends Module
     }
 
     /* ------------------------------------------------------------------ */
+    /* Aviso de menús deshechos por PrestaShop                             */
+    /* ------------------------------------------------------------------ */
+
+    /** Segundos que se guarda el recuento de cambios deshechos (para no recalcularlo en cada página) */
+    const DRIFT_CACHE = 300;
+
+    /** Cambios de la personalización de menús que PrestaShop ha deshecho (guardado unos minutos). */
+    public function getDriftCount()
+    {
+        $raw = (string) Configuration::getGlobalValue('JFAV_DRIFT');
+        $parts = explode('|', $raw);
+        if (count($parts) === 2 && (int) $parts[0] > time() - self::DRIFT_CACHE) {
+            return (int) $parts[1];
+        }
+        $count = 0;
+        try {
+            $count = (int) JosraFavMenu::drift();
+        } catch (Exception $e) {
+            $count = 0;
+        }
+        Configuration::updateGlobalValue('JFAV_DRIFT', time() . '|' . $count);
+
+        return $count;
+    }
+
+    /** Tras tocar los menús desde el editor, el recuento se vuelve a calcular en la siguiente página. */
+    public static function resetDriftCache()
+    {
+        Configuration::updateGlobalValue('JFAV_DRIFT', '');
+    }
+
+    /** Aviso para quien puede configurar el módulo (fuera de su propia configuración, que ya lo muestra). */
+    private function getDriftForJs()
+    {
+        if (Tools::getValue('configure') === $this->name || !$this->canConfigure()) {
+            return null;
+        }
+        $count = $this->getDriftCount();
+        if ($count <= 0) {
+            return null;
+        }
+
+        return array('n' => $count, 'configUrl' => $this->getConfigUrl());
+    }
+
+    /* ------------------------------------------------------------------ */
     /* Inyección en todas las páginas del back-office                      */
     /* ------------------------------------------------------------------ */
 
@@ -435,6 +516,7 @@ class JosraFavoritos extends Module
                 'title' => $title,
             ),
             'home' => $this->getHomeForJs($controllerName, $currentTabId),
+            'drift' => $this->getDriftForJs(),
             'i18n' => array(
                 'add' => $this->l('Añadir a favoritos'),
                 'remove' => $this->l('Quitar de favoritos'),
@@ -459,8 +541,16 @@ class JosraFavoritos extends Module
                 'isHome' => $this->l('Es tu página de inicio (pulsa para volver al panel de inicio)'),
                 'homeSet' => $this->l('Página de inicio guardada'),
                 'homeReset' => $this->l('Página de inicio restablecida al panel'),
-                'error' => $this->l('Ha ocurrido un error'),
+                'errNet' => $this->l('No se pudo conectar con la tienda. Revisa la conexión a internet y vuelve a intentarlo.'),
+                'errLogin' => $this->l('La sesión ha caducado o no tienes acceso: recarga la página e inicia sesión de nuevo.'),
+                'errHttp' => $this->l('La tienda respondió con un error (código %s). Recarga la página y, si se repite, revisa el registro de errores de PHP.'),
+                'errBad' => $this->l('La tienda no devolvió una respuesta válida (código %s). Puede que otro módulo esté escribiendo en la respuesta: revisa el registro de errores de PHP.'),
                 'noUrl' => $this->l('Esta página no se puede guardar como favorito'),
+                'driftMsg' => $this->l('PrestaShop ha deshecho %d cambio(s) de tu personalización de los menús (suele pasar al actualizar PrestaShop, un módulo o instalar un idioma).'),
+                'driftApply' => $this->l('Reaplicar ahora'),
+                'driftOpen' => $this->l('Ver el editor de menús'),
+                'driftHide' => $this->l('Ocultar hasta la próxima sesión'),
+                'reapplied' => $this->l('Personalización de los menús reaplicada'),
             ),
         );
 
@@ -483,7 +573,8 @@ class JosraFavoritos extends Module
             $this->installAjaxTab();
         }
 
-        $output = '';
+        $updater = $this->getUpdater();
+        $output = $updater->processRequest();
         if (Tools::isSubmit('submitJfavSettings')) {
             $titles = array();
             foreach (Language::getLanguages(false) as $lang) {
@@ -531,7 +622,10 @@ class JosraFavoritos extends Module
                 'unsaved' => $this->l('Cambios sin guardar'),
                 'orderSaved' => $this->l('Orden guardado'),
                 'saved' => $this->l('Guardado'),
-                'error' => $this->l('Ha ocurrido un error'),
+                'errNet' => $this->l('No se pudo conectar con la tienda. Revisa la conexión a internet y vuelve a intentarlo.'),
+                'errLogin' => $this->l('La sesión ha caducado o no tienes acceso: recarga la página e inicia sesión de nuevo.'),
+                'errHttp' => $this->l('La tienda respondió con un error (código %s). Recarga la página y, si se repite, revisa el registro de errores de PHP.'),
+                'errBad' => $this->l('La tienda no devolvió una respuesta válida (código %s). Puede que otro módulo esté escribiendo en la respuesta: revisa el registro de errores de PHP.'),
                 'root' => $this->l('— Nivel superior (sección) —'),
                 'hidden' => $this->l('oculto'),
                 'custom' => $this->l('personalizado'),
@@ -569,7 +663,13 @@ class JosraFavoritos extends Module
             'jfav_version' => $this->version,
         ));
 
-        return $output . $this->display(__FILE__, 'views/templates/admin/configure.tpl');
+        $content = $this->display(__FILE__, 'views/templates/admin/configure.tpl');
+        $info = $updater->getInfo();
+        $panel = $updater->renderPanel();
+
+        return !empty($info['update_available'])
+            ? $output . $panel . $content
+            : $output . $content . $panel;
     }
 
     private function renderSettingsForm()
@@ -634,8 +734,8 @@ class JosraFavoritos extends Module
         $helper->name_controller = $this->name;
         $helper->identifier = $this->identifier;
         $helper->token = Tools::getAdminTokenLite('AdminModules');
-        $helper->currentIndex = $this->context->link->getAdminLink('AdminModules', false)
-            . '&configure=' . $this->name . '&tab_module=' . $this->tab . '&module_name=' . $this->name;
+        // URL completa: en PS 8/9 la configuración se abre por ruta Symfony y una relativa da 404
+        $helper->currentIndex = $this->getConfigUrl(false) . '&tab_module=' . $this->tab . '&module_name=' . $this->name;
         $helper->submit_action = 'submitJfavSettings';
         $helper->show_toolbar = false;
         $helper->default_form_language = (int) Configuration::get('PS_LANG_DEFAULT');
