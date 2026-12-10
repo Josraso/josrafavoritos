@@ -26,7 +26,7 @@ class JosraFavoritos extends Module
     {
         $this->name = 'josrafavoritos';
         $this->tab = 'administration';
-        $this->version = '1.2.0';
+        $this->version = '1.3.0';
         $this->author = 'josra';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -529,6 +529,8 @@ class JosraFavoritos extends Module
                 'save' => $this->l('Guardar'),
                 'saved' => $this->l('Favoritos guardados'),
                 'manage' => $this->l('Gestionar favoritos'),
+                'collapse' => $this->l('Plegar favoritos'),
+                'expand' => $this->l('Desplegar favoritos'),
                 'myFavs' => $this->l('Mis favoritos'),
                 'empty' => $this->l('Pulsa la estrella de cualquier página para añadirla aquí'),
                 'emptyManager' => $this->l('Todavía no tienes favoritos.'),
@@ -557,7 +559,12 @@ class JosraFavoritos extends Module
         $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
         $v = urlencode($this->version);
 
+        $ps9 = version_compare(_PS_VERSION_, '9.0.0', '>=')
+            ? "\n" . '<link rel="stylesheet" href="' . $this->_path . 'views/css/favoritos-ps9.css?v=' . $v . '" type="text/css" media="all">'
+            : '';
+
         return "\n" . '<link rel="stylesheet" href="' . $this->_path . 'views/css/favoritos.css?v=' . $v . '" type="text/css" media="all">'
+            . $ps9
             . "\n" . '<script>window.jfavConfig = ' . json_encode($cfg, $flags) . ';</script>'
             . "\n" . '<script src="' . $this->_path . 'views/js/favoritos.js?v=' . $v . '" defer></script>' . "\n";
     }

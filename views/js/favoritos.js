@@ -153,6 +153,19 @@
   /* Bloque de favoritos en el menú lateral                              */
   /* ------------------------------------------------------------------ */
 
+  /** Bloque de favoritos plegado o desplegado (se recuerda en este navegador) */
+  var SB_KEY = 'jfav_sb_collapsed';
+
+  function sbCollapsed() {
+    try { return window.localStorage.getItem(SB_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function toggleSidebar() {
+    var now = !sbCollapsed();
+    try { window.localStorage.setItem(SB_KEY, now ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
+    renderSidebar();
+  }
+
   function renderSidebar() {
     if (!S.sidebar) { return; }
     var menu = findMenu();
@@ -161,9 +174,21 @@
     Array.prototype.slice.call(menu.querySelectorAll('.jfav-sb')).forEach(function (n) { n.parentNode.removeChild(n); });
 
     var frag = document.createDocumentFragment();
+    var collapsed = sbCollapsed();
 
-    var title = el('li', { className: 'category-title jfav-sb jfav-sb-title', id: 'tab-JOSRAFAVORITOS' }, [
+    var arrow = icon(collapsed ? 'keyboard_arrow_down' : 'keyboard_arrow_up', 'jfav-sb-arrow');
+    var title = el('li', {
+      className: 'category-title jfav-sb jfav-sb-title' + (collapsed ? ' jfav-sb-closed' : ''),
+      id: 'tab-JOSRAFAVORITOS',
+      title: collapsed ? T.expand : T.collapse,
+      role: 'button',
+      tabindex: '0',
+      'aria-expanded': collapsed ? 'false' : 'true',
+      onclick: function (e) { e.preventDefault(); toggleSidebar(); },
+      onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSidebar(); } }
+    }, [
       el('span', { className: 'title', text: S.title || 'Favoritos' }),
+      arrow,
       el('a', {
         href: '#', className: 'jfav-sb-manage', title: T.manage, 'aria-label': T.manage,
         onclick: function (e) { e.preventDefault(); e.stopPropagation(); openManager(); }
@@ -177,12 +202,12 @@
         el('span', { text: f.name })
       ]);
       if (f.ext) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); }
-      var li = el('li', { className: 'link-levelone jfav-sb jfav-sb-item' + (f.url === currentRel ? ' link-active -active' : '') }, [a]);
+      var li = el('li', { className: 'link-levelone jfav-sb jfav-sb-item' + (f.url === currentRel ? ' link-active -active' : '') + (collapsed ? ' jfav-sb-hidden' : '') }, [a]);
       frag.appendChild(li);
     });
 
     if (!favs.length && S.buttons) {
-      frag.appendChild(el('li', { className: 'link-levelone jfav-sb jfav-sb-empty' }, [
+      frag.appendChild(el('li', { className: 'link-levelone jfav-sb jfav-sb-empty' + (collapsed ? ' jfav-sb-hidden' : '') }, [
         el('span', { className: 'jfav-sb-hint', text: T.empty })
       ]));
     }

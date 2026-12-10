@@ -3,7 +3,14 @@
 /* ---------- Menú lateral ---------- */
 /* El menú lateral nunca debe desplazarse hacia un lado (con el menú plegado PS 9 usa overflow visible con !important y esto no lo toca) */
 body:not(.page-sidebar-closed) nav.nav-bar { overflow-x: hidden; }
-.main-menu .jfav-sb-title { position: relative; }
+.main-menu .jfav-sb-title { position: relative; cursor: pointer; user-select: none; }
+.main-menu .jfav-sb-title .jfav-sb-arrow {
+  position: absolute; right: 30px; top: 50%; transform: translateY(-50%);
+  font-size: 18px; line-height: 1; opacity: .55;
+}
+.main-menu .jfav-sb-title:hover .jfav-sb-arrow { opacity: 1; }
+body:not(.page-sidebar-closed) .main-menu .jfav-sb-hidden { display: none !important; }
+.page-sidebar-closed .main-menu .jfav-sb-arrow { display: none; }
 .main-menu .jfav-sb-title .jfav-sb-manage {
   position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
   display: inline-flex; align-items: center; opacity: .55; color: inherit; text-decoration: none;
@@ -16,7 +23,7 @@ body:not(.page-sidebar-closed) nav.nav-bar { overflow-x: hidden; }
 .main-menu .jfav-sb-item > a.link { min-width: 0; max-width: 100%; }
 .main-menu .jfav-sb-item > a.link > .material-icons { flex: 0 0 auto; }
 .main-menu .jfav-sb-item > a.link > span { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.main-menu .jfav-sb-title > .title { display: block; padding-right: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.main-menu .jfav-sb-title > .title { display: block; padding-right: 52px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .main-menu .jfav-sb-empty { padding: 4px 14px 10px; }
 .main-menu .jfav-sb-hint { display: block; font-size: 11px; line-height: 1.35; opacity: .65; white-space: normal; }
 .page-sidebar-closed .main-menu .jfav-sb-empty,

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 — 2026-12-10
+
+- Nuevo: el bloque de favoritos del menú lateral se puede plegar y desplegar pulsando en su título. Se recuerda en cada navegador.
+- PrestaShop 9: los iconos del menú lateral se vuelven a ver (en tiendas actualizadas desde la 8 salían en blanco sobre fondo claro).
+- PrestaShop 9: los enlaces de la sección abierta quedan alineados con el texto de la sección en lugar de pegados al borde izquierdo.
+
 ## 1.2.0 — 2026-12-10
 
 - Quitado el botón flotante (estrella y casa) que salía abajo a la derecha en páginas sin título, como la ficha de producto de PrestaShop 8.1 y 9, y tapaba los botones Cancelar y Guardar. En esas páginas ya no se pone; los favoritos siguen en el menú lateral.
