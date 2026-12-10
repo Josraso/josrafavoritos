@@ -1,0 +1,103 @@
+/* Josra Favoritos — estilos mínimos; el bloque del menú lateral usa las clases nativas de PrestaShop */
+
+/* ---------- Menú lateral ---------- */
+.main-menu .jfav-sb-title { position: relative; }
+.main-menu .jfav-sb-title .jfav-sb-manage {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; opacity: .55; color: inherit; text-decoration: none;
+}
+.main-menu .jfav-sb-title .jfav-sb-manage:hover { opacity: 1; }
+.main-menu .jfav-sb-title .jfav-sb-manage .material-icons { font-size: 16px; }
+.main-menu .jfav-sb-item > a.link > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.main-menu .jfav-sb-empty { padding: 4px 14px 10px; }
+.main-menu .jfav-sb-hint { display: block; font-size: 11px; line-height: 1.35; opacity: .65; white-space: normal; }
+.page-sidebar-closed .main-menu .jfav-sb-empty,
+.page-sidebar-closed .main-menu .jfav-sb-manage { display: none; }
+
+/* ---------- Botones de cabecera ---------- */
+.jfav-actions { display: inline-flex; align-items: center; gap: 2px; margin-left: 10px; vertical-align: middle; line-height: 1; }
+.jfav-actions-floating {
+  position: fixed; right: 16px; bottom: 16px; z-index: 1040; margin: 0; padding: 4px;
+  background: #fff; border: 1px solid #dbe6e9; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+.jfav-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: #6c868e; cursor: pointer; transition: background .15s, color .15s;
+}
+.jfav-btn:hover, .jfav-btn:focus { background: rgba(37,185,215,.12); color: #25b9d7; outline: none; }
+.jfav-btn .material-icons { font-size: 22px; }
+.jfav-star.jfav-on, .jfav-star.jfav-on:hover { color: #f5a623; }
+.jfav-home.jfav-on, .jfav-home.jfav-on:hover { color: #25b9d7; }
+
+/* ---------- Popover ---------- */
+.jfav-pop {
+  position: absolute; z-index: 10050; width: 320px; max-width: calc(100vw - 16px);
+  padding: 14px; background: #fff; border: 1px solid #dbe6e9; border-radius: 4px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.18); font-size: 13px; color: #363a41; text-align: left;
+}
+.jfav-pop label { display: block; margin: 8px 0 3px; font-weight: 600; font-size: 12px; }
+.jfav-pop-title { font-weight: 700; font-size: 14px; }
+.jfav-pop-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 12px; }
+.jfav-icon-row { display: flex; align-items: center; gap: 8px; }
+.jfav-preview { font-size: 22px !important; color: #6c868e; width: 26px; text-align: center; }
+
+.jfav-icon-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; margin-top: 6px; max-height: 128px; overflow-y: auto; }
+.jfav-icon-opt { display: flex; align-items: center; justify-content: center; height: 28px; border: 1px solid transparent; border-radius: 3px; background: transparent; color: #6c868e; cursor: pointer; padding: 0; }
+.jfav-icon-opt:hover { background: #f4f9fb; color: #25b9d7; }
+.jfav-icon-opt.jfav-sel { border-color: #25b9d7; color: #25b9d7; }
+.jfav-icon-opt .material-icons { font-size: 18px; }
+
+/* ---------- Gestor ---------- */
+.jfav-overlay {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10040;
+  display: flex; align-items: flex-start; justify-content: center; padding: 60px 12px 12px;
+  background: rgba(0,0,0,.4);
+}
+.jfav-dialog {
+  display: flex; flex-direction: column; width: 680px; max-width: 100%; max-height: calc(100vh - 80px);
+  background: #fff; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.25); color: #363a41; font-size: 13px;
+}
+.jfav-dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #dbe6e9; font-weight: 700; font-size: 15px; }
+.jfav-dialog-head > span { display: inline-flex; align-items: center; gap: 6px; }
+.jfav-dialog-head .material-icons { color: #f5a623; }
+.jfav-dialog-body { padding: 12px 16px; overflow-y: auto; }
+.jfav-dialog-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid #dbe6e9; }
+
+.jfav-mgr-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid #eef3f5; }
+.jfav-mgr-icon { width: 120px !important; flex: 0 0 120px; }
+.jfav-mgr-main { flex: 1 1 auto; min-width: 0; }
+.jfav-mgr-url { display: block; margin-top: 2px; color: #8a9aa1; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jfav-mgr-empty { color: #8a9aa1; margin: 8px 0; }
+.jfav-mgr-add { margin-top: 14px; padding-top: 10px; border-top: 1px dashed #dbe6e9; }
+.jfav-mgr-add-title { font-weight: 600; margin-bottom: 6px; }
+.jfav-mgr-add-row { display: flex; gap: 6px; }
+.jfav-mgr-add-row .form-control:first-child { flex: 0 0 34%; }
+.jfav-help { display: block; margin-top: 4px; color: #8a9aa1; }
+
+.jfav-mini { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 1px solid #dbe6e9; border-radius: 3px; background: #fff; color: #6c868e; cursor: pointer; }
+.jfav-mini:hover { color: #25b9d7; border-color: #25b9d7; }
+.jfav-mini.jfav-danger:hover { color: #f54c3e; border-color: #f54c3e; }
+.jfav-mini .material-icons { font-size: 18px; }
+.jfav-dialog-head .jfav-mini { border: 0; }
+.jfav-dialog-head .jfav-mini .material-icons { color: #6c868e; }
+
+/* ---------- Aviso ---------- */
+#jfav-toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 10060; padding: 10px 18px; border-radius: 4px;
+  color: #fff; font-weight: 600; font-size: 13px; opacity: 0; transform: translateY(10px);
+  transition: opacity .2s, transform .2s; pointer-events: none;
+}
+#jfav-toast.jfav-show { opacity: 1; transform: none; }
+#jfav-toast.jfav-ok { background: #70b580; }
+#jfav-toast.jfav-ko { background: #f54c3e; }
+
+@media (max-width: 600px) {
+  .jfav-mgr-icon { width: 80px !important; flex-basis: 80px; }
+  .jfav-mgr-add-row { flex-wrap: wrap; }
+  .jfav-mgr-add-row .form-control:first-child { flex-basis: 100%; }
+}
+
+/* ---------- Botones junto al título ---------- */
+.title-row > .jfav-actions { align-self: center; flex: 0 0 auto; margin-right: auto; }
+.jfav-actions .jfav-btn { position: static; }

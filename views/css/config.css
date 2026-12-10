@@ -1,0 +1,53 @@
+/* Josra Favoritos — página de configuración */
+.jfav-config .tab-content { padding-top: 15px; }
+
+.jfav-ed-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.jfav-ed-left, .jfav-ed-right { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.jfav-ed-right .form-control { width: 220px; }
+.jfav-ed-check { margin: 0 6px; font-weight: normal; cursor: pointer; }
+.jfav-ed-status { color: #fab000; font-weight: 600; margin-left: 4px; }
+
+.jfav-ed-tree ul.jfav-ed-list { list-style: none; margin: 0; padding: 0; }
+.jfav-ed-tree ul.jfav-ed-list ul.jfav-ed-list { margin: 0 0 0 26px; padding-left: 8px; border-left: 1px dashed #dbe6e9; }
+.jfav-ed-tree li.jfav-ed-closed > ul.jfav-ed-list { display: none; }
+.jfav-ed-tree li[data-depth="2"] > ul.jfav-ed-list { display: none; }
+
+.jfav-ed-row {
+  display: flex; align-items: center; gap: 6px; padding: 5px 8px; margin-bottom: 4px;
+  background: #fff; border: 1px solid #dbe6e9; border-radius: 3px;
+}
+.jfav-ed-tree li[data-depth="0"] > .jfav-ed-row { background: #f8fbfc; font-weight: 600; }
+.jfav-ed-row:hover { border-color: #bbcdd2; }
+.jfav-ed-row .material-icons { font-size: 18px; color: #6c868e; }
+.jfav-ed-handle { cursor: move; color: #bbcdd2; display: inline-flex; }
+.jfav-ed-nodrag .jfav-ed-handle { display: none; }
+.jfav-ed-toggle { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.jfav-ed-toggle-empty { cursor: default; }
+.jfav-ed-icon.jfav-ed-noicon { opacity: .35; }
+.jfav-ed-name { color: #363a41; }
+.jfav-ed-code { font-size: 11px; color: #8a9aa1; background: #f4f6f8; padding: 1px 5px; border-radius: 3px; }
+.jfav-ed-row .label { font-size: 10px; }
+.jfav-ed-actions { margin-left: auto; opacity: 0; transition: opacity .15s; white-space: nowrap; }
+.jfav-ed-row:hover .jfav-ed-actions, .jfav-ed-row:focus-within .jfav-ed-actions { opacity: 1; }
+@media (hover: none) { .jfav-ed-actions { opacity: 1; } }
+
+.jfav-ed-placeholder { height: 32px; margin-bottom: 4px; border: 2px dashed #25b9d7; border-radius: 3px; background: rgba(37,185,215,.07); }
+.jfav-ed-dragging ul.jfav-ed-list { min-height: 10px; }
+.jfav-ed-dragging li[data-depth="0"] > ul.jfav-ed-list,
+.jfav-ed-dragging li[data-depth="1"] > ul.jfav-ed-list { min-height: 18px; }
+
+/* Búsqueda */
+.jfav-ed-tree li.jfav-ed-miss { display: none; }
+.jfav-ed-tree li.jfav-ed-searchopen > ul.jfav-ed-list { display: block; }
+.jfav-ed-tree li.jfav-ed-hit > .jfav-ed-row { border-color: #25b9d7; background: #f0fafc; }
+
+/* Modal */
+.jfav-m-lang { margin-bottom: 5px; }
+.jfav-m-lang .input-group-addon { min-width: 46px; font-size: 11px; font-weight: 700; }
+.jfav-m-iconrow { display: flex; align-items: center; gap: 8px; }
+.jfav-m-iconrow .material-icons { font-size: 26px; color: #6c868e; width: 30px; text-align: center; }
+.jfav-m-icongrid { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 6px; max-height: 120px; overflow-y: auto; }
+.jfav-m-iconopt { width: 32px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 3px; background: transparent; color: #6c868e; cursor: pointer; }
+.jfav-m-iconopt:hover { background: #f4f9fb; color: #25b9d7; }
+.jfav-m-iconopt.active { border-color: #25b9d7; color: #25b9d7; }
+.jfav-m-iconopt .material-icons { font-size: 18px; vertical-align: middle; }
